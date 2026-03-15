@@ -7,3 +7,7 @@ client_id.bin
 private_key.pem
 
 *.mkv
+__pycache__/
+*.pyc
+downloads/
+cookies.txt

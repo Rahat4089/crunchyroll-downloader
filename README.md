@@ -1,93 +1,71 @@
-# Crunchyroll Downloader
+# Crunchyroll Pyrofork Bot
 
-Downloads anime from Crunchyroll and outputs them in a MKV file.
+Python Pyrofork Telegram bot that:
 
-You won't be banned or anything, I downloaded all Kaguya-Sama seasons to test during 30 mins and everything went fine
-
-## Features
-
-- Supports choosing the audio and subtitles language
-- Supports choosing the audio and video quality
-- Decrypts Widevine DRM (requires: a `.wvd` file or `client_id.bin` and `private_key.pem` files)
-- Adds metadata (like episode name) to the MKV container
-- Parallel segment downloads (10 workers) for faster downloads
-- Retry with backoff on connection errors
-- Batch download from a list of URLs
+1. reads your Crunchyroll `etp_rt` token from `cookies.txt`,
+2. uses `widevine/device.wvd` to request Widevine content keys,
+3. downloads encrypted DASH streams,
+4. decrypts them,
+5. uploads the final MKV file back to the Telegram user.
 
 ## Requirements
 
-- [FFmpeg](https://www.ffmpeg.org/download.html#get-packages)
-- To download Premium-only content, a Crunchyroll Premium account. No, this can't be bypassed and a free trial should be enough
-- Either a `.wvd` file, or a `client_id.bin` and `private_key.pem`
+- Python 3.11+
+- [ffmpeg](https://ffmpeg.org/)
+- `mp4decrypt` (Bento4 CLI)
+- Crunchyroll account cookie (`etp_rt`) in `cookies.txt`
+- Widevine device file in `widevine/device.wvd`
 
-## Download
+## Install
 
-Check the [latest release](https://github.com/CuteTenshii/crunchyroll-downloader/releases/latest) and download the file that corresponds to your OS.
-
-## Usage
-
-- Open a Terminal/Command prompt, and go to the folder where you downloaded the binary/cloned the repo
-- Run the program with the options you want:
-```shell
-Usage of ./crunchyroll-downloader:
-  -audio-lang string
-        Audio language (default "ja-JP")
-  -audio-quality string
-        Audio quality (default "192k")
-  -etp-rt string
-        The "etp_rt" cookie value of your account
-  -season int
-        Season number. Not used if an episode link is entered
-  -subs-lang string
-        Subtitles language (default "en-US")
-  -url string
-        URL of the episode/season to download
-  -urls string
-        Path to a text file with one URL per line
-  -video-quality string
-        Video quality (default "1080p")
+```bash
+pip install -r requirements.txt
 ```
 
-Ex: to download the first season of *Hell's Paradise*:
-```shell
-./crunchyroll-downloader --url https://www.crunchyroll.com/series/GJ0H7Q5ZJ/hells-paradise --season 1 --etp-rt replace_this
+## Environment Variables
+
+Set these before running:
+
+- `API_ID` - Telegram API ID
+- `API_HASH` - Telegram API hash
+- `BOT_TOKEN` - Telegram bot token
+
+Optional:
+
+- `COOKIE_FILE` (default: `cookies.txt`)
+- `WIDEVINE_DEVICE` (default: `widevine/device.wvd`)
+- `DOWNLOAD_ROOT` (default: `downloads`)
+- `DEFAULT_VIDEO_QUALITY` (default: `1080p`)
+- `DEFAULT_AUDIO_LOCALE` (default: `ja-JP`)
+- `DEFAULT_SUBS_LOCALE` (default: `en-US`)
+
+## cookies.txt format
+
+Supported:
+
+1. Netscape format (recommended)
+2. raw cookie string containing `etp_rt=...`
+
+Example Netscape line:
+
+```text
+.crunchyroll.com	TRUE	/	TRUE	0	etp_rt	your_cookie_value_here
 ```
 
-To download a specific episode:
-```shell
-./crunchyroll-downloader --url https://www.crunchyroll.com/watch/GE00198973JAJP/dawn-and-confusion --etp-rt replace_this
+## Run
+
+```bash
+python bot.py
 ```
 
-To batch download from a file (one URL per line):
-```shell
-./crunchyroll-downloader --urls list.txt --etp-rt replace_this --subs-lang pt-BR
+## Bot command
+
+```text
+/download <watch_url> [quality] [audio_locale] [subs_locale]
 ```
 
-## Building
+Example:
 
-### Requirements
-
-- [Go](https://go.dev/dl/)
-
-### Guide
-
-- Clone this repository
-- Open a Terminal/Command prompt, and go to the folder where you cloned the repo
-- Run `go build .`
-
-## Help
-
-### How do I get my `etp_rt` cookie?
-
-- Go to https://crunchyroll.com
-- Open Developer Tools
-- Firefox: Go to *Storage* then *Cookies*<br />Chrome: Go to *Application* then *Cookies*
-- Select the Crunchyroll domain, then copy the `etp_rt` cookie value
-
-![](.github/screenshots/etp-rt-cookie.png)
-
-### What is a `.wvd` file and do I really need one?
-
-Yes, Crunchyroll uses DRM-only content. This file is used to get a Widevine license, which gives the keys to decrypt the media.
-
-If you don't have a rooted Android device or are just lazy, search "ready to use cdms" and you'll find plenty of websites providing those files.
+```text
+/download https://www.crunchyroll.com/watch/GEXH3W5W7/example-title 1080p ja-JP en-US
+```
